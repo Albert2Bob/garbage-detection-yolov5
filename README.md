@@ -158,22 +158,6 @@ ONNX 相比 PyTorch 的纯推理延迟降低约 21.2%，速度提升 1.27 倍；
 ├── train.py / val.py / detect.py      # YOLOv5 训练、评估、推理入口
 └── export.py                          # 多格式导出入口
 ```
-
-## GitHub 发布建议
-
-1. 新建个人 GitHub 仓库，不要向当前官方 `ultralytics/yolov5` remote 推送。
-2. 保留本仓库的 AGPL-3.0 `LICENSE` 和 YOLOv5 来源说明。
-3. 不提交原始数据、`runs/` 或临时缓存；只提交代表性图表和固化指标。
-4. 将 `best.pt` 与 `best.onnx` 作为 GitHub Release 附件，并在本 README 添加下载链接。
-5. 在 Release 中同时写明权重 SHA-256、类别顺序、输入尺寸和测试指标，可直接使用
-   [RELEASE_NOTES.md](artifacts/RELEASE_NOTES.md)。
-
-## 简历表述参考
-
-> 基于 YOLOv5s 构建四类别垃圾目标检测系统，对 2,743 张图片完成标注校验、重复检测及防泄漏分组划分；
-> 采用迁移学习训练 100 轮，在 274 张独立测试图片上取得 mAP@0.5 89.84%、mAP@0.5:0.95 61.03%；
-> 开发支持图片上传与阈值调节的 Web 演示，并完成 ONNX 导出和跨后端速度评估流程。
-
 ## 致谢与许可
 
 本项目基于 [Ultralytics YOLOv5](https://github.com/ultralytics/yolov5) 开发，代码遵循仓库中的
