@@ -38,7 +38,7 @@ run_val_fp32() {
   local model_path="$1"
   local run_name="$2"
 
-  python - "$model_path" "$data" "$device" "$run_name" <<'PY'
+  python - "$model_path" "$data" "$device" "$run_name" << 'PY'
 import sys
 from pathlib import Path
 
