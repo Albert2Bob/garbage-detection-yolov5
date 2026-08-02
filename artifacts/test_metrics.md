@@ -6,18 +6,18 @@ AP metrics use predictions retained from the standard low-confidence evaluation 
 
 ## Overall results
 
-| Precision | Recall | F1 | mAP@0.5 | mAP@0.5:0.95 |
-|---:|---:|---:|---:|---:|
-| 82.13% | 84.50% | 83.07% | 89.84% | 61.03% |
+| Precision | Recall |     F1 | mAP@0.5 | mAP@0.5:0.95 |
+| --------: | -----: | -----: | ------: | -----------: |
+|    82.13% | 84.50% | 83.07% |  89.84% |       61.03% |
 
 ## Per-class results
 
-| Class | Targets | Precision | Recall | F1 | AP@0.5 | AP@0.5:0.95 |
-|---|---:|---:|---:|---:|---:|---:|
-| Recyclable | 160 | 87.52% | 83.13% | 85.26% | 89.52% | 60.30% |
-| Hazardous waste | 74 | 86.52% | 93.24% | 89.75% | 95.00% | 68.88% |
-| Kitchen waste | 81 | 83.48% | 76.54% | 79.86% | 88.06% | 53.44% |
-| Other waste | 67 | 70.99% | 85.07% | 77.40% | 86.80% | 61.52% |
+| Class           | Targets | Precision | Recall |     F1 | AP@0.5 | AP@0.5:0.95 |
+| --------------- | ------: | --------: | -----: | -----: | -----: | ----------: |
+| Recyclable      |     160 |    87.52% | 83.13% | 85.26% | 89.52% |      60.30% |
+| Hazardous waste |      74 |    86.52% | 93.24% | 89.75% | 95.00% |      68.88% |
+| Kitchen waste   |      81 |    83.48% | 76.54% | 79.86% | 88.06% |      53.44% |
+| Other waste     |      67 |    70.99% | 85.07% | 77.40% | 86.80% |      61.52% |
 
 Hazardous waste performs best. Kitchen waste has the lowest recall and AP@0.5:0.95, while other waste has the
 lowest precision; these are the main classes to inspect during failure analysis.
