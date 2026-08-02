@@ -5,18 +5,26 @@ import argparse
 import io
 import os
 import secrets
+from pathlib import Path
 
-from flask import Flask, request
+from flask import Flask, jsonify, render_template, request
 from PIL import Image
 from werkzeug.exceptions import RequestEntityTooLarge
 
 DETECTION_URL = "/v1/object-detection/<model>"
 ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png", "gif", "bmp", "tiff", "webp"}
 MAX_IMAGE_SIZE = 16 * 1024 * 1024  # 16 MB
+ROOT = Path(__file__).resolve().parents[2]
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = MAX_IMAGE_SIZE
 models = {}
+
+
+@app.get("/")
+def index():
+    """Render the browser-based garbage detection demo."""
+    return render_template("index.html", models=sorted(models))
 
 
 @app.errorhandler(RequestEntityTooLarge)
@@ -54,12 +62,22 @@ def predict(model):
             im.verify()
     except Exception:
         return {"error": "Invalid image file"}, 400
-    im = Image.open(io.BytesIO(im_bytes))
+    im = Image.open(io.BytesIO(im_bytes)).convert("RGB")
 
     if model not in models:
         return {"error": "Model not found. Available models: " + ", ".join(sorted(models))}, 404
+
+    try:
+        confidence = float(request.form.get("confidence", 0.24))
+    except ValueError:
+        return {"error": "Confidence must be a number between 0.01 and 1.00"}, 400
+    if not 0.01 <= confidence <= 1.0:
+        return {"error": "Confidence must be between 0.01 and 1.00"}, 400
+
     results = models[model](im, size=640)  # reduce size=320 for faster inference
-    return results.pandas().xyxy[0].to_json(orient="records")
+    detections = results.pandas().xyxy[0]
+    detections = detections[detections["confidence"] >= confidence]
+    return jsonify(detections.to_dict(orient="records"))
 
 
 if __name__ == "__main__":
@@ -67,10 +85,26 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="Flask API exposing YOLOv5 model")
     parser.add_argument("--port", default=5000, type=int, help="port number")
-    parser.add_argument("--model", nargs="+", default=["yolov5s"], help="model(s) to run, i.e. --model yolov5n yolov5s")
+    parser.add_argument("--host", default="127.0.0.1", help="server host; use 0.0.0.0 for remote access")
+    parser.add_argument("--device", default="", help="CUDA device such as 0, or cpu")
+    parser.add_argument("--weights", type=Path, help="local custom .pt weights")
+    parser.add_argument("--model-name", default="garbage_yolov5s", help="API name for --weights")
+    parser.add_argument("--model", nargs="*", default=[], help="optional PyTorch Hub models, e.g. yolov5n yolov5s")
     opt = parser.parse_args()
+
+    if opt.weights:
+        weights = opt.weights.expanduser().resolve()
+        if not weights.is_file():
+            parser.error(f"weights not found: {weights}")
+        custom_model = torch.hub.load(
+            str(ROOT), "custom", path=str(weights), source="local", device=opt.device, force_reload=False
+        )
+        custom_model.conf = 0.01  # retain candidates; the request applies the user-facing threshold
+        models[opt.model_name] = custom_model
 
     for m in opt.model:
         models[m] = torch.hub.load("ultralytics/yolov5", m, force_reload=True, skip_validation=True)
 
-    app.run(host="127.0.0.1", port=opt.port)  # debug=True causes Restarting with stat
+    if not models:
+        parser.error("provide --weights for the garbage model or at least one --model")
+    app.run(host=opt.host, port=opt.port)  # debug=True causes Restarting with stat

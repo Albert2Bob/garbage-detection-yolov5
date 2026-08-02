@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="基于 YOLOv5s 的四分类垃圾目标检测演示" />
+    <title>WasteLens · 垃圾目标检测</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #f4f7f2; --muted: #a8b2a7; --panel: rgba(22, 29, 25, 0.88);
+        --line: rgba(231, 240, 232, 0.12); --lime: #b7f34a;
+      }
+      * { box-sizing: border-box; }
+      body { min-height: 100vh; margin: 0; color: var(--ink); background:
+        radial-gradient(circle at 12% 5%, rgba(91, 226, 214, 0.16), transparent 28rem),
+        radial-gradient(circle at 88% 12%, rgba(183, 243, 74, 0.12), transparent 24rem), #0b100d;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      button, input, select { font: inherit; }
+      .shell { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 56px; }
+      header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 42px; }
+      .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: -0.03em; }
+      .brand-mark { width: 34px; height: 34px; border-radius: 10px; background: var(--lime); color: #0b100d;
+        display: grid; place-items: center; font-size: 17px; box-shadow: 0 0 30px rgba(183, 243, 74, 0.25); }
+      .status { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+      .status::before { content: ""; width: 8px; height: 8px; border-radius: 99px; background: var(--lime); }
+      .hero { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 32px; align-items: end; margin-bottom: 30px; }
+      .eyebrow { color: var(--lime); font-size: 13px; font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase; }
+      h1 { max-width: 760px; margin: 10px 0 14px; font-size: clamp(38px, 6vw, 70px); line-height: 0.98;
+        letter-spacing: -0.06em; }
+      .lead { max-width: 650px; margin: 0; color: var(--muted); line-height: 1.7; }
+      .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .metric { padding: 17px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,0.035); }
+      .metric strong { display: block; font-size: 25px; letter-spacing: -0.04em; }
+      .metric span { color: var(--muted); font-size: 12px; }
+      .workspace { display: grid; grid-template-columns: minmax(280px, 0.36fr) minmax(0, 0.64fr); gap: 16px; }
+      .panel { border: 1px solid var(--line); border-radius: 22px; background: var(--panel); backdrop-filter: blur(18px);
+        box-shadow: 0 22px 70px rgba(0,0,0,0.24); }
+      .controls { padding: 22px; }
+      .panel-title { margin: 0 0 6px; font-size: 18px; }
+      .panel-copy { margin: 0 0 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+      label { display: block; margin: 18px 0 8px; color: #dce4dc; font-size: 13px; font-weight: 650; }
+      select { width: 100%; color: var(--ink); background: #111813; border: 1px solid var(--line); border-radius: 11px;
+        padding: 11px 12px; }
+      .dropzone { min-height: 170px; border: 1px dashed rgba(183,243,74,0.42); border-radius: 16px; padding: 22px;
+        display: grid; place-items: center; text-align: center; cursor: pointer; background: rgba(183,243,74,0.035);
+        transition: border-color .18s, background .18s, transform .18s; }
+      .dropzone:hover, .dropzone.dragging { border-color: var(--lime); background: rgba(183,243,74,0.075);
+        transform: translateY(-1px); }
+      .dropzone strong { display: block; margin-bottom: 6px; }
+      .dropzone small { color: var(--muted); }
+      .upload-icon { width: 44px; height: 44px; margin: 0 auto 12px; border-radius: 14px; display: grid; place-items: center;
+        background: rgba(183,243,74,.13); color: var(--lime); font-size: 22px; }
+      input[type="file"] { position: absolute; opacity: 0; pointer-events: none; }
+      .range-row { display: flex; align-items: center; gap: 12px; }
+      input[type="range"] { width: 100%; accent-color: var(--lime); }
+      .threshold { min-width: 52px; color: var(--lime); font-variant-numeric: tabular-nums; text-align: right; }
+      .detect { width: 100%; margin-top: 22px; border: 0; border-radius: 13px; padding: 13px 16px; color: #0b100d;
+        background: var(--lime); font-weight: 800; cursor: pointer; transition: filter .18s, transform .18s; }
+      .detect:hover { filter: brightness(1.06); transform: translateY(-1px); }
+      .detect:disabled { cursor: wait; opacity: .55; transform: none; }
+      .error { min-height: 20px; margin-top: 12px; color: #ff9b9f; font-size: 13px; }
+      .viewer { min-height: 510px; overflow: hidden; display: flex; flex-direction: column; }
+      .viewer-head { min-height: 66px; padding: 17px 20px; display: flex; justify-content: space-between; align-items: center;
+        border-bottom: 1px solid var(--line); }
+      .viewer-head strong { font-size: 14px; }
+      .summary { color: var(--muted); font-size: 13px; }
+      .stage { position: relative; min-height: 370px; flex: 1; display: grid; place-items: center; background: #080c09;
+        overflow: hidden; }
+      .stage.empty::after { content: "检测结果将在这里出现"; color: #657067; font-size: 14px; }
+      #preview { display: none; width: 100%; height: 100%; object-fit: contain; }
+      #overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+      .results { border-top: 1px solid var(--line); max-height: 230px; overflow: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th, td { padding: 11px 18px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.06); }
+      th { position: sticky; top: 0; color: var(--muted); background: #121914; font-size: 11px; text-transform: uppercase;
+        letter-spacing: .08em; }
+      .class-dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 99px; }
+      @media (max-width: 840px) { .hero, .workspace { grid-template-columns: 1fr; } .hero { align-items: start; }
+        .viewer { min-height: 430px; } }
+      @media (max-width: 520px) { .shell { width: min(100% - 20px, 1180px); padding-top: 18px; }
+        header { margin-bottom: 30px; } .status { display: none; } .metric { padding: 13px; } .controls { padding: 17px; } }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header><div class="brand"><span class="brand-mark">W</span>WasteLens</div><div class="status">YOLOv5s 模型已就绪</div></header>
+      <section class="hero">
+        <div><div class="eyebrow">Leakage-safe evaluation · 4 classes</div><h1>让垃圾分类结果<br />看得见。</h1>
+          <p class="lead">上传一张图片，模型会定位并识别可回收物、有害垃圾、厨余垃圾和其他垃圾。检测框与置信度均在浏览器中即时呈现。</p></div>
+        <div class="metrics" aria-label="模型测试指标">
+          <div class="metric"><strong>89.84%</strong><span>test mAP@0.5</span></div>
+          <div class="metric"><strong>61.03%</strong><span>test mAP@0.5:0.95</span></div>
+          <div class="metric"><strong>83.07%</strong><span>best F1</span></div>
+          <div class="metric"><strong>14.4 MB</strong><span>PyTorch weights</span></div>
+        </div>
+      </section>
+      <section class="workspace">
+        <aside class="panel controls">
+          <h2 class="panel-title">开始检测</h2><p class="panel-copy">支持 JPG、PNG、WEBP 等常见格式，单张图片不超过 16 MB。</p>
+          <input id="file" type="file" accept="image/*" />
+          <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="选择或拖入图片">
+            <div><div class="upload-icon">+</div><strong>拖入垃圾图片</strong><small>或点击从设备中选择</small></div></div>
+          <label for="model">检测模型</label><select id="model">
+            {% for model in models %}<option value="{{ model }}">{{ model }}</option>{% endfor %}</select>
+          <label for="confidence">置信度阈值</label><div class="range-row">
+            <input id="confidence" type="range" min="0.05" max="0.90" value="0.24" step="0.01" />
+            <output id="threshold" class="threshold">0.24</output></div>
+          <button id="detect" class="detect" type="button" disabled>运行检测</button><div id="error" class="error" role="alert"></div>
+        </aside>
+        <section class="panel viewer" aria-live="polite">
+          <div class="viewer-head"><strong>检测画布</strong><span id="summary" class="summary">等待图片</span></div>
+          <div id="stage" class="stage empty"><img id="preview" alt="待检测图片" /><canvas id="overlay"></canvas></div>
+          <div class="results"><table><thead><tr><th>类别</th><th>置信度</th><th>边界框</th></tr></thead>
+            <tbody id="detections"><tr><td colspan="3">尚无检测结果</td></tr></tbody></table></div>
+        </section>
+      </section>
+    </main>
+    <script>
+      const colors = { recyclable: "#5de2d6", hazardous_waste: "#ff6b70", kitchen_waste: "#b7f34a", other_waste: "#ffab5c" };
+      const labels = { recyclable: "可回收物", hazardous_waste: "有害垃圾", kitchen_waste: "厨余垃圾", other_waste: "其他垃圾" };
+      const fileInput = document.querySelector("#file"), dropzone = document.querySelector("#dropzone");
+      const detectButton = document.querySelector("#detect"), confidence = document.querySelector("#confidence");
+      const threshold = document.querySelector("#threshold"), preview = document.querySelector("#preview");
+      const canvas = document.querySelector("#overlay"), stage = document.querySelector("#stage");
+      const errorBox = document.querySelector("#error"), summary = document.querySelector("#summary");
+      const table = document.querySelector("#detections");
+      let selectedFile = null;
+      const chooseFile = () => fileInput.click();
+      dropzone.addEventListener("click", chooseFile);
+      dropzone.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") chooseFile(); });
+      ["dragenter", "dragover"].forEach(name => dropzone.addEventListener(name, event => {
+        event.preventDefault(); dropzone.classList.add("dragging"); }));
+      ["dragleave", "drop"].forEach(name => dropzone.addEventListener(name, event => {
+        event.preventDefault(); dropzone.classList.remove("dragging"); }));
+      dropzone.addEventListener("drop", event => setFile(event.dataTransfer.files[0]));
+      fileInput.addEventListener("change", () => setFile(fileInput.files[0]));
+      confidence.addEventListener("input", () => threshold.value = Number(confidence.value).toFixed(2));
+      function setFile(file) {
+        if (!file || !file.type.startsWith("image/")) { errorBox.textContent = "请选择有效的图片文件。"; return; }
+        selectedFile = file; errorBox.textContent = ""; preview.src = URL.createObjectURL(file);
+        preview.onload = () => {
+          preview.style.display = "block"; stage.classList.remove("empty");
+          stage.style.aspectRatio = `${preview.naturalWidth} / ${preview.naturalHeight}`; stage.style.minHeight = "0";
+          canvas.width = preview.naturalWidth; canvas.height = preview.naturalHeight;
+          canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+          detectButton.disabled = false; summary.textContent = `${preview.naturalWidth} × ${preview.naturalHeight}`;
+        };
+      }
+      detectButton.addEventListener("click", async () => {
+        if (!selectedFile) return;
+        detectButton.disabled = true; detectButton.textContent = "检测中…"; errorBox.textContent = "";
+        const body = new FormData(); body.append("image", selectedFile); body.append("confidence", confidence.value);
+        try {
+          const model = document.querySelector("#model").value;
+          const response = await fetch(`/v1/object-detection/${encodeURIComponent(model)}`, { method: "POST", body });
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.error || "检测请求失败");
+          renderDetections(payload);
+        } catch (error) { errorBox.textContent = error.message; }
+        finally { detectButton.disabled = false; detectButton.textContent = "运行检测"; }
+      });
+      function renderDetections(detections) {
+        const context = canvas.getContext("2d"); context.clearRect(0, 0, canvas.width, canvas.height);
+        context.font = `${Math.max(14, canvas.width / 42)}px ui-sans-serif`;
+        context.lineWidth = Math.max(2, canvas.width / 260);
+        detections.forEach(item => {
+          const color = colors[item.name] || "#ffffff";
+          const label = `${labels[item.name] || item.name} ${(item.confidence * 100).toFixed(1)}%`;
+          context.strokeStyle = color; context.fillStyle = color;
+          context.strokeRect(item.xmin, item.ymin, item.xmax - item.xmin, item.ymax - item.ymin);
+          const width = context.measureText(label).width + 12, height = Math.max(22, canvas.width / 32);
+          const top = Math.max(0, item.ymin - height); context.fillRect(item.xmin, top, width, height);
+          context.fillStyle = "#08100a"; context.fillText(label, item.xmin + 6, top + height * 0.72);
+        });
+        summary.textContent = detections.length ? `发现 ${detections.length} 个目标` : "未发现目标";
+        table.innerHTML = detections.length ? detections.map(item => {
+          const box = [item.xmin, item.ymin, item.xmax, item.ymax].map(value => Math.round(value)).join(", ");
+          const color = colors[item.name] || "#ffffff";
+          return `<tr><td><span class="class-dot" style="background:${color}"></span>${labels[item.name] || item.name}</td><td>${(item.confidence * 100).toFixed(1)}%</td><td>${box}</td></tr>`;
+        }).join("") : '<tr><td colspan="3">当前阈值下没有检测结果</td></tr>';
+      }
+    </script>
+  </body>
+</html>

@@ -20,6 +20,9 @@
 *.data
 *.json
 !artifacts/test_metrics.json
+!assets/
+!assets/*.jpg
+!assets/*.png
 *.cfg
 
 storage.googleapis.com
@@ -119,6 +122,7 @@ coverage.xml
 
 # Django stuff:
 *.log
+!artifacts/benchmark_results.log
 local_settings.py
 
 # Flask stuff:
@@ -209,6 +213,7 @@ Temporary Items
 .idea/**/tasks.xml
 .idea/dictionaries
 *.html
+!utils/flask_rest_api/templates/index.html
 *.pg
 
 # Sensitive or high-churn files:
