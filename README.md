@@ -128,9 +128,21 @@ bash scripts/export_and_benchmark.sh \
 - `best.onnx`
 - `artifacts/benchmark_results.log`
 - `artifacts/model_checksums.sha256`
-- `runs/benchmark/pytorch` 与 `runs/benchmark/onnx`
+- `runs/benchmark/pytorch_fp32` 与 `runs/benchmark/onnx_fp32`
 
-速度只能和具体硬件、精度、batch size 一起报告。请勿把服务器 GPU 延迟写成通用模型速度。
+实测环境为单张 NVIDIA GeForce RTX 4090、CUDA 13.0、PyTorch 2.12.1，输入尺寸 640、batch size 1、
+FP32。速度评估使用 274 张 validation 图片；测试集精度仍以上文独立 test 结果为准。
+
+| Backend | Model size | mAP@0.5 | mAP@0.5:0.95 | Preprocess | Inference | NMS | End-to-end | Inference FPS |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| PyTorch FP32 | 14.41 MB | 83.9% | 56.7% | 0.2 ms | 5.2 ms | 1.0 ms | 6.4 ms | 192.3 |
+| ONNX Runtime FP32 | 28.56 MB | 83.9% | 56.7% | 0.3 ms | **4.1 ms** | 1.2 ms | **5.6 ms** | **243.9** |
+
+ONNX 相比 PyTorch 的纯推理延迟降低约 21.2%，速度提升 1.27 倍；包含预处理和 NMS 的整体流水线提升
+1.14 倍，同时保持相同的总体 mAP@0.5 和 mAP@0.5:0.95。完整环境、原始数字和哈希见
+[benchmark_results.json](artifacts/benchmark_results.json) 与
+[model_checksums.sha256](artifacts/model_checksums.sha256)。速度只能和具体硬件、精度、batch size 一起
+报告，请勿把 RTX 4090 上的结果写成通用模型速度。
 
 ## 项目结构
 
@@ -153,7 +165,8 @@ bash scripts/export_and_benchmark.sh \
 2. 保留本仓库的 AGPL-3.0 `LICENSE` 和 YOLOv5 来源说明。
 3. 不提交原始数据、`runs/` 或临时缓存；只提交代表性图表和固化指标。
 4. 将 `best.pt` 与 `best.onnx` 作为 GitHub Release 附件，并在本 README 添加下载链接。
-5. 在 Release 中同时写明权重 SHA-256、类别顺序、输入尺寸和测试指标。
+5. 在 Release 中同时写明权重 SHA-256、类别顺序、输入尺寸和测试指标，可直接使用
+   [RELEASE_NOTES.md](artifacts/RELEASE_NOTES.md)。
 
 ## 简历表述参考
 

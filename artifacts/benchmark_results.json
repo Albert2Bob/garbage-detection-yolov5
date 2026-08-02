@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "benchmark": {
+    "timestamp": "2026-08-02T14:17:41+08:00",
+    "dataset_split": "validation",
+    "images": 274,
+    "targets": 401,
+    "image_size": 640,
+    "batch_size": 1,
+    "precision": "FP32"
+  },
+  "environment": {
+    "python": "3.10.20",
+    "pytorch": "2.12.1+cu130",
+    "cuda": "13.0",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpu_memory_mib": 24564,
+    "driver": "580.95.05"
+  },
+  "backends": [
+    {
+      "name": "PyTorch",
+      "weights": "runs/train/garbage_yolov5s_clean_server/weights/best.pt",
+      "size_bytes": 14405423,
+      "size_mb_decimal": 14.405,
+      "sha256": "6E9B77868F16B0C5BA7D86EABE14F44CF4BDC3CBA3F20EC614A31DA961EC7052",
+      "precision": 0.799,
+      "recall": 0.79,
+      "map50": 0.839,
+      "map50_95": 0.567,
+      "preprocess_ms": 0.2,
+      "inference_ms": 5.2,
+      "nms_ms": 1.0,
+      "end_to_end_ms": 6.4,
+      "inference_fps": 192.308,
+      "end_to_end_fps": 156.25
+    },
+    {
+      "name": "ONNX Runtime",
+      "weights": "runs/train/garbage_yolov5s_clean_server/weights/best.onnx",
+      "size_bytes": 28558927,
+      "size_mb_decimal": 28.559,
+      "sha256": "36A5F8E5806E96BEB3FF0A1436893B1BBFA75B8D90061C089E2DF03E8EBF0994",
+      "precision": 0.799,
+      "recall": 0.79,
+      "map50": 0.839,
+      "map50_95": 0.567,
+      "preprocess_ms": 0.3,
+      "inference_ms": 4.1,
+      "nms_ms": 1.2,
+      "end_to_end_ms": 5.6,
+      "inference_fps": 243.902,
+      "end_to_end_fps": 178.571
+    }
+  ],
+  "comparison": {
+    "onnx_inference_speedup": 1.268,
+    "onnx_end_to_end_speedup": 1.143,
+    "onnx_inference_latency_reduction_percent": 21.154,
+    "map50_95_delta": 0.0
+  }
+}

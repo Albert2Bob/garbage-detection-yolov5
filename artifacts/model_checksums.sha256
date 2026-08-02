@@ -1,0 +1,2 @@
+6e9b77868f16b0c5ba7d86eabe14f44cf4bdc3cba3f20ec614a31da961ec7052  runs/train/garbage_yolov5s_clean_server/weights/best.pt
+36a5f8e5806e96beb3ff0a1436893b1bbfa75b8d90061c089e2df03e8ebf0994  runs/train/garbage_yolov5s_clean_server/weights/best.onnx

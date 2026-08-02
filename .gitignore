@@ -20,6 +20,7 @@
 *.data
 *.json
 !artifacts/test_metrics.json
+!artifacts/benchmark_results.json
 !assets/
 !assets/*.jpg
 !assets/*.png
@@ -122,7 +123,6 @@ coverage.xml
 
 # Django stuff:
 *.log
-!artifacts/benchmark_results.log
 local_settings.py
 
 # Flask stuff:
