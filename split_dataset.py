@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import argparse
 import csv
 import hashlib
@@ -8,11 +10,9 @@ import shutil
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Tuple
 
 import numpy as np
 from PIL import Image
-
 
 IMAGE_SUFFIXES = {".bmp", ".jpeg", ".jpg", ".png", ".webp"}
 CLASS_NAMES = ("recyclable", "hazardous_waste", "kitchen_waste", "other_waste")
@@ -22,7 +22,7 @@ CLASS_NAMES = ("recyclable", "hazardous_waste", "kitchen_waste", "other_waste")
 class Sample:
     image: Path
     label: Path
-    boxes: Tuple[Tuple[float, ...], ...]
+    boxes: tuple[tuple[float, ...], ...]
     sha256: str
     phash: int
     dhash: int
@@ -323,9 +323,7 @@ def main():
 
     samples = load_samples(args.source)
     samples, exact_rows = remove_exact_duplicates(samples)
-    groups, near_rows = group_near_duplicates(
-        samples, args.phash_distance, args.dhash_distance, args.correlation
-    )
+    groups, near_rows = group_near_duplicates(samples, args.phash_distance, args.dhash_distance, args.correlation)
     assignments = split_groups(groups, ratios, args.seed)
     report = write_dataset(args.output, assignments, exact_rows + near_rows, args)
     print(json.dumps(report, ensure_ascii=False, indent=2))
