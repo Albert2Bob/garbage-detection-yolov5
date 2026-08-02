@@ -4,9 +4,9 @@ Four-class garbage object detector trained on the leakage-safe dataset split.
 
 ## Assets
 
-| File | Format | Size | SHA-256 |
-|---|---|---:|---|
-| `best.pt` | PyTorch | 14.41 MB | `6E9B77868F16B0C5BA7D86EABE14F44CF4BDC3CBA3F20EC614A31DA961EC7052` |
+| File        | Format    |     Size | SHA-256                                                            |
+| ----------- | --------- | -------: | ------------------------------------------------------------------ |
+| `best.pt`   | PyTorch   | 14.41 MB | `6E9B77868F16B0C5BA7D86EABE14F44CF4BDC3CBA3F20EC614A31DA961EC7052` |
 | `best.onnx` | ONNX FP32 | 28.56 MB | `36A5F8E5806E96BEB3FF0A1436893B1BBFA75B8D90061C089E2DF03E8EBF0994` |
 
 Input size: 640 x 640. Class order:
