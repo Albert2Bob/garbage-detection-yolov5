@@ -19,6 +19,7 @@
 *.avi
 *.data
 *.json
+!artifacts/test_metrics.json
 *.cfg
 
 storage.googleapis.com

@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "evaluation": {
+    "task": "test",
+    "run": "runs/test/garbage_yolov5s_clean_final",
+    "source": "Recomputed from saved YOLOv5 prediction labels using the repository's IoU matching and 101-point AP calculation",
+    "images": 274,
+    "targets": 382,
+    "predictions": 2312,
+    "iou_thresholds": [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95],
+    "best_f1_confidence": 0.237237
+  },
+  "overall": {
+    "precision": 0.821266,
+    "recall": 0.844965,
+    "f1": 0.830694,
+    "map50": 0.898428,
+    "map50_95": 0.610339
+  },
+  "per_class": [
+    {
+      "class_id": 0,
+      "name": "recyclable",
+      "targets": 160,
+      "precision": 0.875179,
+      "recall": 0.83125,
+      "f1": 0.852649,
+      "ap50": 0.895187,
+      "ap50_95": 0.602973
+    },
+    {
+      "class_id": 1,
+      "name": "hazardous_waste",
+      "targets": 74,
+      "precision": 0.865174,
+      "recall": 0.932432,
+      "f1": 0.897545,
+      "ap50": 0.949987,
+      "ap50_95": 0.688811
+    },
+    {
+      "class_id": 2,
+      "name": "kitchen_waste",
+      "targets": 81,
+      "precision": 0.834816,
+      "recall": 0.765432,
+      "f1": 0.79862,
+      "ap50": 0.880584,
+      "ap50_95": 0.534365
+    },
+    {
+      "class_id": 3,
+      "name": "other_waste",
+      "targets": 67,
+      "precision": 0.709894,
+      "recall": 0.850746,
+      "f1": 0.773964,
+      "ap50": 0.867955,
+      "ap50_95": 0.615206
+    }
+  ],
+  "model_selection": {
+    "best_validation_epoch_zero_based": 96,
+    "precision": 0.79641,
+    "recall": 0.82004,
+    "map50": 0.83737,
+    "map50_95": 0.57204
+  },
+  "provenance": {
+    "code_commit": "69c10507c201ab00d96d77fdd42489f2e31e90ca",
+    "weights": "runs/train/garbage_yolov5s_clean_server/weights/best.pt",
+    "weights_size_bytes": 14405423,
+    "weights_sha256": "6E9B77868F16B0C5BA7D86EABE14F44CF4BDC3CBA3F20EC614A31DA961EC7052",
+    "data_config": "data/garbage_clean.yaml",
+    "data_config_sha256": "740423C740672629F7986D8F06548586ABA1E478613F84D1EF8C722411C8D539",
+    "test_manifest": "datasets/garbage_yolo_clean/manifests/test.txt",
+    "test_manifest_sha256": "7E2812777FB8717C3809AF20ECCC51F1FFC91E9C90DBB4F2ED7B84FED75460AE",
+    "split_report_sha256": "28E2F91C3C557ADD125E94FD2EBE2B517B456AD1DFA5ACFAD0D7D51BB00270DE"
+  }
+}
