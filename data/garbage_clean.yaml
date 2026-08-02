@@ -1,0 +1,11 @@
+path: datasets/garbage_yolo_clean
+train: images/train
+val: images/val
+test: images/test
+
+nc: 4
+names:
+  0: recyclable
+  1: hazardous_waste
+  2: kitchen_waste
+  3: other_waste

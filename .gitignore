@@ -39,6 +39,7 @@ results*.csv
 coco/
 coco128/
 VOC/
+datasets/garbage_yolo_clean/
 
 # MATLAB GitIgnore -----------------------------------------------------------------------------------------------------
 *.m~
